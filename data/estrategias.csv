@@ -1,0 +1,15 @@
+tarea,estrategia,activo,resultado_usd,z,peor_caida_usd,puertas,lectura
+T2316,"Oro 9:45 · stop 0,5 % · objetivo 3×",1 micro de oro,9118,4.39,-3074,No,La mejor del oro 9:45: más ganancia y menos caída que 1×
+T2316,"Oro 9:45 · stop 0,5 % · objetivo 2×",1 micro de oro,7066,4.13,-3136,No,Triplica de sobra la versión que se opera hoy (1×)
+T2397,"Oro 9:45 · stop 0,5 % · objetivo 2× (otra tanda)",1 micro de oro,7415,4.31,-3185,No,Repetida en otra tanda: sale casi igual
+T2328,"Oro 9:45 · stop 1 % · objetivo 1,5×",1 micro de oro,10684,3.35,-3284,No,"La que más dólares da, con stop más ancho"
+T2224,Oro 9:45 · stop 1 % · objetivo 1×,1 micro de oro,8561,3.85,-3816,No,Stop ancho y objetivo corto
+T2290,"Oro 9:45 · stop 0,5 % · objetivo 1,5×",1 micro de oro,4372,3.74,-4191,No,Escalón intermedio entre 1× y 2×
+T2124,Oro 9:45 · 2× · solo días muy tranquilos,1 micro de oro,4865,3.5,-1033,Sí,La única que pasa las 4 puertas; la menor caída de todas
+T2119,Oro 9:45 · 2× · solo días tranquilos,1 micro de oro,3432,2.73,-1673,No,5 de 6 años positivos
+T2310,"Nasdaq 11:00 · stop 0,4 % · objetivo 1×",1 micro Nasdaq,5281,3.17,-3577,No,La mejor fuera del oro
+T2245,Oro 11:15 · stop 1 % · objetivo 1×,1 micro de oro,3810,2.52,-4492,No,"Más tarde en la sesión, peor"
+T2221,Oro 9:45 · referencia 18:00 · stop 1 %,1 micro de oro,5752,2.09,-4811,No,Supera por poco al azar
+T2284,"Oro 11:30 · stop 0,25 % · objetivo 1,5×",1 micro de oro,-3926,3.48,,No,Supera al azar pero los costes se lo comen todo
+T2388,"Oro 11:30 · stop 0,25 % · objetivo 2×",1 micro de oro,-4564,3.01,-5683,No,"Igual: ventaja real, demasiado pequeña para pagar costes"
+T2354,"S&P 10:30 · stop 0,15 % · objetivo 1,5×",1 micro S&P,-4357,3.04,-5439,No,Stop muy corto: los costes la hunden

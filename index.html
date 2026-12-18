@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIOS · Laboratorio</title>
+<meta name="description" content="FIOS, el laboratorio de inversión del Proyecto TradeUp: qué es, cómo funciona y qué ha encontrado.">
+<meta name="robots" content="noindex">
+<style>
+:root{--font-anthropic-sans:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+html,body{margin:0;background:#05070a}
+#dash-root{max-width:1320px;margin:0 auto}
+</style>
+<script src="assets/d3.min.js"></script>
+<script src="assets/dash-shim.js"></script>
+</head><body><div id="dash-root">
+<style>
+#dash-root{--dash-gutter:0}
+.lx{--bg:#05070a;--pn:#0b1016;--pn2:#0e151d;--ln:#1b2631;--tx:#e9eef3;--mu:#7f8c99;--gr:#2fe39b;--or:#ff8a3d;--bl:#3d9cff;--pu:#9a86ff;--rd:#ff5067;--ye:#f6c945;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  background:var(--bg);color:var(--tx);font-family:var(--font-anthropic-sans);padding:22px clamp(14px,3vw,36px) 40px;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:28px 28px}
+.lx *{box-sizing:border-box}
+.lx-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 22px}
+.lx-logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;font-size:20px}
+.lx-logo .mk{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gr);display:grid;place-items:center;font-size:12px;color:var(--gr);box-shadow:0 0 14px rgba(47,227,155,.35)}
+.lx-logo em{font-style:normal;color:var(--gr)}
+.lx-nav{font-family:var(--mono);font-size:11px;color:var(--mu);letter-spacing:.12em}
+.lx-nav span{margin:0 8px;color:var(--ln)}
+.lx-step{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--mu);display:flex;align-items:center;gap:10px}
+.lx-step b{color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:4px 9px;font-size:15px}
+.lx-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gr);border:1px solid rgba(47,227,155,.55);border-radius:999px;padding:5px 12px;box-shadow:0 0 12px rgba(47,227,155,.18)}
+.lx-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr)}
+.lx-h1{font-weight:800;font-size:clamp(34px,6.4vw,74px);line-height:1.02;letter-spacing:-.025em;margin:16px 0 14px;text-transform:uppercase}
+.lx-h1 mark{background:var(--gr);color:#04130c;padding:0 .14em;border-radius:6px;box-shadow:0 0 28px rgba(47,227,155,.45)}
+.lx-sub{font-size:clamp(15px,1.6vw,18px);line-height:1.55;color:#c3ccd5;max-width:70ch;margin:0 0 26px}
+.lx-sub b{color:var(--tx);font-variant-numeric:tabular-nums}
+.lx-console{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+@media (max-width:900px){.lx-console{grid-template-columns:1fr 1fr}.lx-mid{grid-column:1/-1;order:-1}}
+@media (max-width:560px){.lx-console{grid-template-columns:1fr}}
+.lx-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lx-mod{position:relative;background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:12px;padding:12px 14px;min-width:0;--c:var(--gr)}
+.lx-mod:hover,.lx-mod.hot{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 22px color-mix(in srgb,var(--c) 30%,transparent)}
+.lx-mh{display:flex;align-items:flex-start;gap:8px}
+.lx-mh .no{font-family:var(--mono);font-size:11px;color:var(--c)}
+.lx-mh .tt{font-family:var(--mono);font-size:11px;letter-spacing:.12em;font-weight:700;text-transform:uppercase}
+.lx-mh svg{margin-left:auto;width:16px;height:16px;stroke:var(--c);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lx-md{font-size:12px;color:var(--mu);margin:3px 0 8px}
+.lx-big{font-weight:800;font-size:28px;line-height:1;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.lx-cap{font-family:var(--mono);font-size:10px;color:var(--c);letter-spacing:.06em}
+.lx-row{display:flex;align-items:center;gap:12px}
+.lx-mini{min-height:44px;width:100%;position:relative}
+.lx-mini svg{display:block;width:100%;overflow:visible}
+.lx-panel{background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--pu);border-radius:14px;padding:14px;box-shadow:0 0 0 1px rgba(154,134,255,.25),0 0 30px rgba(154,134,255,.15)}
+.lx-ph{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin:0 0 8px}
+.lx-badge{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ye);border:1px solid var(--ye);border-radius:999px;padding:3px 9px}
+.lx-chart{position:relative;width:100%;min-height:240px}
+.lx-chart svg{display:block;width:100%;overflow:visible}
+.lx-chart text,.lx-mini text{font-family:var(--mono);font-size:10px;fill:var(--mu)}
+.lx-log{list-style:none;margin:0;padding:0}
+.lx-log li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--ln)}
+.lx-log li:last-child{border-bottom:0}
+.lx-log .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid currentColor;font-size:11px}
+.lx-log .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase}
+.lx-log .t{font-size:13px}
+.lx-log .v{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+.lx-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;margin:12px 0 0}
+.lx-bar .l{font-family:var(--mono);font-size:10px;color:var(--mu);letter-spacing:.14em}
+.lx-bar .l b{display:block;color:var(--gr);font-size:13px;letter-spacing:.06em}
+.lx-dots{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:center}
+.lx-dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--c);display:grid;place-items:center;box-shadow:0 0 10px color-mix(in srgb,var(--c) 35%,transparent)}
+.lx-dot svg{width:14px;height:14px;stroke:var(--c);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lx-bar .r{font-family:var(--mono);font-size:10px;color:var(--mu);text-align:right;letter-spacing:.14em}
+.lx-bar .r b{display:block;color:var(--ye);font-size:13px}
+.lx-sec{margin:44px 0 0;scroll-margin-top:12px}
+.lx-sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 6px}
+.lx-sh .n{font-family:var(--mono);font-size:12px;color:var(--bg);background:var(--c,var(--gr));border-radius:6px;padding:3px 8px;font-weight:700}
+.lx-h2{font-weight:800;font-size:clamp(24px,3.4vw,38px);letter-spacing:-.02em;margin:0}
+.lx-h2 em{font-style:normal;color:var(--c,var(--gr))}
+.lx-p{color:#b9c3cd;font-size:15px;line-height:1.6;max-width:72ch;margin:6px 0 16px}
+.lx-p b{color:var(--tx)}
+.lx-flow{border:1px solid var(--or);border-radius:14px;padding:14px;box-shadow:0 0 26px rgba(255,138,61,.14);background:var(--pn)}
+.lx-flowg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.lx-fs{border:1px solid var(--bl);border-radius:10px;padding:12px;background:var(--pn2);box-shadow:0 0 14px rgba(61,156,255,.14)}
+.lx-fs.or{border-color:var(--or);box-shadow:0 0 14px rgba(255,138,61,.18)}
+.lx-fs .h{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.lx-fs .q{width:22px;height:22px;border-radius:5px;background:var(--bl);color:#04101f;font-weight:800;font-size:12px;display:grid;place-items:center}
+.lx-fs.or .q{background:var(--or);color:#1d0d02}
+.lx-fs b{font-size:14px}
+.lx-fs p{margin:0;font-family:var(--mono);font-size:10.5px;line-height:1.55;color:var(--gr)}
+.lx-fs p.d{color:var(--mu);font-family:var(--font-anthropic-sans);font-size:12px;margin-top:4px}
+.lx-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.lx-card{background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:12px;padding:14px;min-width:0}
+.lx-ct{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 4px}
+.lx-cs{font-size:12px;color:var(--mu);margin:0 0 10px;line-height:1.45}
+.lx-leg{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:10px;color:var(--mu);margin:0 0 10px;letter-spacing:.06em}
+.lx-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.lx-offs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.lx-capa h4{margin:0 0 8px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mu)}
+.lx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lx-chip{font-size:11.5px;padding:5px 9px;border-radius:6px;border:1px solid var(--ln);background:var(--pn2);display:inline-flex;align-items:center;gap:6px}
+.lx-chip i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 6px currentColor}
+.lx-tw{overflow-x:auto;border:1px solid var(--ln);border-radius:12px;margin-top:12px;background:var(--pn)}
+.lx-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:660px}
+.lx-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);padding:10px 12px;border-bottom:1px solid var(--ln);font-weight:500}
+.lx-table td{padding:9px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
+.lx-table tr:last-child td{border-bottom:0}
+.lx-table .n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.lx-g{color:var(--gr)}.lx-r{color:var(--rd)}
+.lx-motors{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.lx-motor{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;border-left:3px solid var(--c)}
+.lx-motor .s{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--c);text-transform:uppercase}
+.lx-motor b{display:block;margin:5px 0 4px;font-size:14px}
+.lx-motor p{margin:0;font-size:12px;color:var(--mu);line-height:1.45}
+.lx-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.lx-rules li{font-size:12.5px;line-height:1.5;padding:10px 12px;border:1px solid rgba(255,80,103,.45);border-radius:10px;background:rgba(255,80,103,.05)}
+.lx-rules li::before{content:"✕ ";color:var(--rd);font-family:var(--mono)}
+.lx-final{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;border:1px solid var(--bl);border-radius:14px;padding:22px;margin-top:44px;background:var(--pn);box-shadow:0 0 30px rgba(61,156,255,.14)}
+.lx-final p{margin:0;font-weight:800;font-size:clamp(22px,3vw,32px);line-height:1.15}
+.lx-final p em{font-style:normal;color:var(--or)}
+.lx details{border:1px solid var(--ln);border-radius:12px;padding:12px 16px;background:var(--pn);margin-top:16px}
+.lx summary{cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.lx dl{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:8px 16px;margin:14px 0 0;font-size:12.5px;line-height:1.5}
+.lx dt{font-family:var(--mono);color:var(--gr);font-size:11.5px}.lx dd{margin:0;color:#b9c3cd}
+@media (max-width:520px){.lx dl{grid-template-columns:1fr}.lx dd{margin-bottom:8px}.lx-final{grid-template-columns:1fr}.lx-step{margin-left:0}}
+.lx-combo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.lx-combo{grid-template-columns:1fr}}
+.lx-opts{display:flex;flex-direction:column;gap:6px}
+.lx-opt{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--pn2);cursor:pointer;font-size:12.5px}
+.lx-opt:hover{border-color:var(--gr)}
+.lx-opt input{accent-color:var(--gr);width:16px;height:16px;margin:0}
+.lx-opt .f{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--mu);display:block;text-transform:uppercase}
+.lx-opt .e{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.lx-opt.on{border-color:var(--gr);box-shadow:0 0 12px rgba(47,227,155,.15)}
+.lx-total{font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
+.lx-warn{font-size:12px;line-height:1.55;color:#c3ccd5;border-left:3px solid var(--or);padding:8px 12px;background:rgba(255,138,61,.06);border-radius:4px;margin-top:12px}
+.lx-mapa-ring{animation:none}
+@media (prefers-reduced-motion:no-preference){.lx-spin{transform-origin:center;transform-box:fill-box;animation:lxs 2.2s ease-in-out infinite}@keyframes lxs{0%,100%{opacity:1;stroke-width:2}50%{opacity:.5;stroke-width:4}}}
+.lx-tip{position:absolute;pointer-events:none;background:#0d141b;border:1px solid var(--gr);box-shadow:0 0 16px rgba(47,227,155,.25);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;max-width:250px;z-index:9;color:var(--tx)}
+.lx-tip span{color:var(--mu);font-family:var(--mono);font-size:10.5px}
+@media (prefers-reduced-motion:no-preference){.lx-pulse{animation:lxp 2.4s ease-out infinite}@keyframes lxp{0%{opacity:1}50%{opacity:.45}100%{opacity:1}}}
+</style>
+
+<div class="lx" lang="es" data-read>
+
+<div class="lx-top" id="inicio">
+  <div class="lx-logo"><span class="mk">FI</span>FIOS <em>LAB</em></div>
+  <div class="lx-nav">IA<span>|</span>TRADING ALGORÍTMICO<span>|</span>SISTEMAS</div>
+  <div class="lx-step"><span class="lx-pulse" style="color:var(--gr)">●</span> PROYECTO TRADEUP SL · <b>EN DIRECTO</b></div>
+</div>
+
+<span class="lx-tag">FINANCIAL INTELLIGENCE OS · INVESTIGACIÓN, NO SUERTE</span>
+<h1 class="lx-h1">Un laboratorio que<br><mark>busca ventaja</mark> 24 h</h1>
+<p class="lx-sub">Un robot prueba ideas de inversión con años de datos, tres IA le dicen qué investigar y un humano decide lo que toca dinero real. Hoy está construido al <b data-draw="lead-pct" data-source="progreso" data-field="pct" data-row="0">—</b>, ha medido <b data-draw="lead-var" data-source="embudo" data-field="n" data-where="etapa=Variantes medidas">—</b> reglas y solo <b data-draw="lead-sup" data-source="embudo" data-field="n" data-where="etapa=Superan al azar">—</b> ganan claramente al azar. El sueldo de fondeo oficial va por <b data-draw="lead-sueldo" data-source="sueldo" data-field="eur_mes" data-where="configuracion=Elite Trader Funding 50K ×5">—</b> de los 900 € al mes que se buscan.</p>
+
+<div class="lx-console" id="consola">
+  <div class="lx-col">
+    <div class="lx-mod" style="--c:var(--ye)" id="m01" data-embeddable>
+      <div class="lx-mh"><span class="no">01</span><span class="tt">Hipótesis</span><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+      <p class="lx-md">Reglas apuntadas antes de calcular</p>
+      <p class="lx-big" data-draw="m-var" data-source="embudo" data-field="n" data-where="etapa=Variantes medidas">—</p>
+      <span class="lx-cap">variantes medidas · búsqueda continua</span>
+    </div>
+    <div class="lx-mod" style="--c:var(--bl)" id="m02" data-embeddable>
+      <div class="lx-mh"><span class="no">02</span><span class="tt">Datos</span><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
+      <p class="lx-md">5 líneas de investigación · medidas y ganadoras</p>
+      <div class="lx-mini" data-draw="mini-lineas" data-source="lineas" role="img" aria-label="Barras de reglas medidas y ganadoras por línea"></div>
+    </div>
+    <div class="lx-mod" style="--c:var(--gr)" id="m03" data-embeddable>
+      <div class="lx-mh"><span class="no">03</span><span class="tt">Contra el azar</span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg></div>
+      <p class="lx-md">¿Gana más que entrar al azar?</p>
+      <div class="lx-row"><div class="lx-mini" style="width:64px;min-height:64px;flex:none" data-draw="ring-azar" data-source="embudo" role="img" aria-label="Anillo con la proporción de reglas que ganan al azar"></div><div><p class="lx-big" data-draw="m-sup" data-source="embudo" data-field="n" data-where="etapa=Superan al azar">—</p><span class="lx-cap">ganan al azar (z &gt; 2)</span></div></div>
+    </div>
+    <div class="lx-mod" style="--c:var(--pu)" id="m04" data-embeddable>
+      <div class="lx-mh"><span class="no">04</span><span class="tt">4 puertas</span><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
+      <p class="lx-md">Margen de error, dos mitades, costes dobles, ruina</p>
+      <p class="lx-big" data-draw="m-pue" data-source="embudo" data-field="n" data-where="etapa=Pasan las 4 puertas">—</p>
+      <span class="lx-cap">oro 9:45 · solo días tranquilos</span>
+    </div>
+    <div class="lx-mod" style="--c:var(--rd)" id="m05" data-embeddable>
+      <div class="lx-mh"><span class="no">05</span><span class="tt">Validadas</span><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <p class="lx-md">Listas para dinero real</p>
+      <p class="lx-big" data-draw="m-val" data-source="embudo" data-field="n" data-where="etapa=Validadas para dinero real">—</p>
+      <span class="lx-cap">el listón es alto a propósito</span>
+    </div>
+  </div>
+
+  <div class="lx-col lx-mid">
+    <div class="lx-panel" id="mapa" data-embeddable>
+      <div class="lx-ph"><span>MAPA DE VENTAJA · REGLAS QUE GANAN AL AZAR</span><span class="lx-badge">HISTÓRICO</span></div>
+      <div class="lx-leg"><span><i style="background:var(--gr)"></i>GANA DINERO</span><span><i style="background:var(--rd)"></i>LOS COSTES SE LA COMEN</span><span><i style="background:transparent;border:1.5px solid var(--ye);border-radius:50%"></i>PASA LAS 4 PUERTAS</span></div>
+      <div class="lx-chart" style="min-height:280px" data-draw="scatter" data-source="estrategias" role="img" aria-label="Puntos: separación del azar (z) en horizontal y dólares ganados con 1 contrato micro en vertical"></div>
+    </div>
+    <div class="lx-panel" style="border-color:var(--ln);box-shadow:none" id="registro">
+      <div class="lx-ph"><span style="color:var(--bl)">■ REGISTRO DE INVESTIGACIÓN · MEJORES REGLAS</span><span class="lx-badge" style="color:var(--gr);border-color:var(--gr)">PAPEL</span></div>
+      <ul class="lx-log" data-draw="log" data-source="estrategias"></ul>
+    </div>
+  </div>
+
+  <div class="lx-col">
+    <div class="lx-mod hot" style="--c:var(--or)" id="m06" data-embeddable>
+      <div class="lx-mh"><span class="no">06</span><span class="tt">Construido</span><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+      <p class="lx-md">41 oficinas en 7 capas</p>
+      <div class="lx-row"><div class="lx-mini" style="width:64px;min-height:64px;flex:none" data-draw="ring-obra" data-source="progreso" role="img" aria-label="Anillo de avance de la obra"></div><div><p class="lx-big" data-draw="m-pct" data-source="progreso" data-field="pct" data-row="0">—</p><span class="lx-cap"><span data-draw="m-ofi" data-source="progreso" data-field="hechas" data-row="0">—</span> de 41 oficinas terminadas</span></div></div>
+    </div>
+    <div class="lx-mod" style="--c:var(--ye)" id="m07" data-embeddable>
+      <div class="lx-mh"><span class="no">07</span><span class="tt">Oro 9:45</span><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+      <p class="lx-md">Mismo stop, objetivo de 1× a 3×</p>
+      <div class="lx-mini" data-draw="mini-oro" data-source="objetivos" role="img" aria-label="Barras de dólares ganados con objetivo 1× a 3×"></div>
+    </div>
+    <div class="lx-mod" style="--c:var(--gr)" id="m08" data-embeddable>
+      <div class="lx-mh"><span class="no">08</span><span class="tt">Sueldo</span><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+      <p class="lx-md">Fondeo con normas oficiales · meta 900 €</p>
+      <p class="lx-big"><span data-draw="m-sueldo" data-source="sueldo" data-field="eur_mes" data-where="configuracion=Elite Trader Funding 50K ×5">—</span><span style="font-size:14px;color:var(--mu)"> / 900 €</span></p>
+      <div class="lx-mini" style="min-height:14px" data-draw="bar-sueldo" data-source="sueldo" role="img" aria-label="Barra de progreso del sueldo oficial frente a la meta de 900 €"></div>
+    </div>
+    <div class="lx-mod" style="--c:var(--bl)" id="m09" data-embeddable>
+      <div class="lx-mh"><span class="no">09</span><span class="tt">DeFi real</span><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></div>
+      <p class="lx-md">Comisiones cobradas en Uniswap · 2 días</p>
+      <p class="lx-big" data-draw="m-defi" data-source="defi" data-field="comisiones_eur" data-where="fecha=2026-12-16">—</p>
+      <div class="lx-mini" data-draw="mini-defi" data-source="defi" role="img" aria-label="Línea de comisiones acumuladas"></div>
+    </div>
+    <div class="lx-mod" style="--c:var(--rd)" id="m10" data-embeddable>
+      <div class="lx-mh"><span class="no">10</span><span class="tt">Veredicto</span><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+      <p class="lx-md">¿Ventaja o suerte?</p>
+      <p style="margin:0;font-family:var(--mono);font-size:11.5px;line-height:1.8"><span class="lx-g">✓</span> ventaja frente al azar en oro<br><span class="lx-g">✓</span> costes incluidos<br><span class="lx-r">✕</span> aún no validada para dinero real</p>
+    </div>
+  </div>
+</div>
+
+<div class="lx-bar">
+  <div class="l">LAB<b>10/10 MÓDULOS</b></div>
+  <div class="lx-dots" aria-hidden="true">
+    <span class="lx-dot" style="--c:var(--ye)"><svg viewBox="0 0 24 24"><path d="M9 18h6M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span>
+    <span class="lx-dot" style="--c:var(--bl)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v12c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg></span>
+    <span class="lx-dot" style="--c:var(--gr)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/></svg></span>
+    <span class="lx-dot" style="--c:var(--pu)"><svg viewBox="0 0 24 24"><path d="M5 21V7l7-4 7 4v14"/></svg></span>
+    <span class="lx-dot" style="--c:var(--rd)"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg></span>
+    <span class="lx-dot" style="--c:var(--or)"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3"/></svg></span>
+    <span class="lx-dot" style="--c:var(--ye)"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg></span>
+    <span class="lx-dot" style="--c:var(--gr)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/></svg></span>
+    <span class="lx-dot" style="--c:var(--bl)"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/></svg></span>
+    <span class="lx-dot" style="--c:var(--rd)"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg></span>
+  </div>
+  <div class="r">DINERO REAL<b>DECIDE JESÚS</b></div>
+</div>
+
+<section class="lx-sec" id="como-funciona" style="--c:var(--or)">
+  <div class="lx-sh"><span class="n">A</span><h2 class="lx-h2">Cómo funciona, en <em>5 pasos</em></h2></div>
+  <p class="lx-p">Una empresa pequeña donde casi todos los empleados son programas. Cada día el circuito se repite solo.</p>
+  <div class="lx-flow">
+    <div class="lx-ph" style="color:var(--or)">▤ DEL DATO A LA DECISIÓN · 5 PASOS</div>
+    <div class="lx-flowg">
+      <div class="lx-fs or"><div class="h"><span class="q">1</span><b>Proponen</b></div><p>claude · chatgpt · grok</p><p class="d">Tres IA leen internet y los resultados de ayer y proponen qué investigar.</p></div>
+      <div class="lx-fs"><div class="h"><span class="q">2</span><b>Ordenan</b></div><p>buzón automático · hasta 12/día</p><p class="d">Lo útil se convierte en orden y entra solo en el buzón del robot.</p></div>
+      <div class="lx-fs"><div class="h"><span class="q">3</span><b>Miden</b></div><p>prerregistro · años de datos · azar</p><p class="d">El robot apunta la regla antes de calcular y la compara con miles de entradas al azar.</p></div>
+      <div class="lx-fs"><div class="h"><span class="q">4</span><b>Operan</b></div><p>papel → examen → fondeada → real</p><p class="d">Lo prometedor pasa a papel en vivo y después a exámenes de fondeo.</p></div>
+      <div class="lx-fs or"><div class="h"><span class="q">5</span><b>Informan</b></div><p>parte · latido · telegram · app</p><p class="d">Parte diario, avisos al móvil y una app con la cuenta simulada.</p></div>
+    </div>
+  </div>
+  <p class="lx-p" style="margin-top:14px">Las cuentas de fondeo nunca pasan a «Live»: se cobra hasta 4 veces, se cierra la cuenta y se compra otro examen.</p>
+</section>
+
+<section class="lx-sec" id="construido" style="--c:var(--or)">
+  <div class="lx-sh"><span class="n">B</span><h2 class="lx-h2">El plano: <em>41 oficinas</em></h2></div>
+  <p class="lx-p">Como los departamentos de una empresa, repartidos en 7 capas: inteligencia, investigación, desarrollo, validación, gestión, soporte y aprendizaje.</p>
+  <div class="lx-grid2">
+    <div class="lx-card" id="capas-card" data-embeddable>
+      <p class="lx-ct">Oficinas por capa</p>
+      <div class="lx-leg"><span><i style="background:var(--gr)"></i>HECHAS</span><span><i style="background:var(--or)"></i>EN OBRA</span><span><i style="background:#3a4652"></i>PENDIENTES</span></div>
+      <div class="lx-chart" style="min-height:230px" data-draw="capas" data-source="capas" role="img" aria-label="Barras apiladas de oficinas hechas, en obra y pendientes por capa"></div>
+    </div>
+    <div class="lx-card" id="fases-card" data-embeddable>
+      <p class="lx-ct">Las 8 fases de la obra</p>
+      <p class="lx-cs">Tareas de dirección encargadas en cada fase.</p>
+      <div class="lx-chart" style="min-height:230px" data-draw="fases" data-source="fases" role="img" aria-label="Barras con las tareas de cada fase"></div>
+    </div>
+  </div>
+  <div class="lx-card" style="margin-top:12px" id="oficinas-card" data-embeddable>
+    <p class="lx-ct">Las 41, una a una</p>
+    <div class="lx-leg"><span><i style="background:var(--gr)"></i>HECHA</span><span><i style="background:var(--or)"></i>EN OBRA</span><span><i style="background:#3a4652"></i>PENDIENTE</span></div>
+    <div class="lx-offs" data-draw="oficinas" data-source="oficinas"></div>
+  </div>
+</section>
+
+<section class="lx-sec" id="embudo-sec" style="--c:var(--gr)">
+  <div class="lx-sh"><span class="n">C</span><h2 class="lx-h2">No perseguimos aciertos: <em>buscamos ventaja</em></h2></div>
+  <p class="lx-p">La pregunta clave es si una regla gana más que lanzar una moneda. El robot repite la misma operación miles de veces al azar, con el mismo riesgo, y compara. La «z» mide la distancia al azar: por encima de 2 ya no parece suerte.</p>
+  <div class="lx-grid2">
+    <div class="lx-card" id="embudo-card" data-embeddable>
+      <p class="lx-ct">El embudo</p>
+      <p class="lx-cs">Anchura en raíz cuadrada para que se vean las barras pequeñas.</p>
+      <div class="lx-chart" style="min-height:200px" data-draw="embudo" data-source="embudo" role="img" aria-label="Embudo de reglas medidas, que ganan al azar, que pasan las 4 puertas y validadas"></div>
+    </div>
+    <div class="lx-card" id="lineas-card" data-embeddable>
+      <p class="lx-ct">Por línea de investigación</p>
+      <div class="lx-leg"><span><i style="background:#3a4652"></i>MEDIDAS</span><span><i style="background:var(--gr)"></i>GANAN AL AZAR</span></div>
+      <div class="lx-chart" style="min-height:200px" data-draw="lineas" data-source="lineas" role="img" aria-label="Reglas medidas y que ganan al azar por línea"></div>
+    </div>
+  </div>
+  <div class="lx-tw" id="tabla-estrategias">
+    <table class="lx-table" data-source="estrategias" data-row-key="estrategia">
+      <thead><tr><th data-field="estrategia">Regla</th><th data-field="activo">Con</th><th class="n" data-field="resultado_usd">Resultado</th><th class="n" data-field="z">z</th><th class="n" data-field="peor_caida_usd">Peor caída</th><th data-field="puertas">4 puertas</th><th data-field="lectura">En una frase</th></tr></thead>
+      <tbody data-draw="tabla-est"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="lx-sec" id="oro" style="--c:var(--ye)">
+  <div class="lx-sh"><span class="n">D</span><h2 class="lx-h2">La estrella: <em>oro a las 9:45</em></h2></div>
+  <p class="lx-p">A las 9:45 de Nueva York se mira si el oro está por encima o por debajo del cierre de ayer y se entra a favor, con stop del 0,5 %. Solo cambia dónde se recoge el beneficio. Con 3× gana <b data-draw="oro-mult" data-source="oro_mult">—</b> veces más que con 1×: la 1× no se distingue del azar (z <span data-draw="oro-z1" data-source="objetivos" data-field="z" data-where="objetivo=1×">—</span>) y la 3× sí (z <span data-draw="oro-z3" data-source="objetivos" data-field="z" data-where="objetivo=3×">—</span>).</p>
+  <div class="lx-grid2">
+    <div class="lx-card" id="oro-usd-card" data-embeddable>
+      <p class="lx-ct">Dinero ganado · 1 micro de oro</p>
+      <p class="lx-cs">Enero 2019 – octubre 2025, comisiones incluidas.</p>
+      <div class="lx-chart" style="min-height:190px" data-draw="oro-usd" data-source="objetivos" role="img" aria-label="Dólares ganados con objetivo 1× a 3×"></div>
+    </div>
+    <div class="lx-card" id="oro-examen-card" data-embeddable>
+      <p class="lx-ct">Probabilidad de aprobar el examen</p>
+      <p class="lx-cs">Tradeify Select 150K con 6 micros, el tamaño del examen actual.</p>
+      <div class="lx-chart" style="min-height:190px" data-draw="oro-exam" data-source="objetivos" role="img" aria-label="Porcentaje de exámenes aprobados por objetivo"></div>
+    </div>
+  </div>
+</section>
+
+<section class="lx-sec" id="sueldo-sec" style="--c:var(--gr)">
+  <div class="lx-sh"><span class="n">E</span><h2 class="lx-h2">El sueldo: <em>camino a 900 €</em></h2></div>
+  <p class="lx-p">Cada barra es una forma de montar el negocio de fondeo, simulada con años de datos y el ciclo completo: examen, cuenta fondeada, hasta 4 cobros y quemar. Las grises usan normas aún sin confirmar en la web oficial de la firma: son optimistas.</p>
+  <div class="lx-card" id="sueldo-card" data-embeddable>
+    <p class="lx-ct">€ al mes de media</p>
+    <div class="lx-leg"><span><i style="background:var(--gr)"></i>NORMAS OFICIALES</span><span><i style="background:var(--ye)"></i>OFICIALES CON ALGÚN SUPUESTO</span><span><i style="background:#3a4652"></i>NORMAS SUPUESTAS</span><span><i style="background:transparent;border-left:2px dashed var(--or)"></i>META 900 €</span></div>
+    <div class="lx-chart" style="min-height:360px" data-draw="sueldo" data-source="sueldo" role="img" aria-label="Euros al mes por configuración, con la meta de 900"></div>
+  </div>
+  <p class="lx-p" style="margin-top:12px">La que más da con normas supuestas (<span data-draw="s-top" data-source="sueldo" data-field="eur_mes" data-where="configuracion=Topstep ×5 + Bulenox ×5 · ficha antigua">—</span> €) se queda en <span data-draw="s-top-real" data-source="sueldo" data-field="eur_mes" data-where="configuracion=Topstep ×5 + Bulenox ×5 · contrato real">—</span> € con el contrato real. Lo siguiente: medir el sueldo con el oro 9:45 a 2×–3× en todas las firmas.</p>
+</section>
+
+<section class="lx-sec" id="combinar" style="--c:var(--gr)">
+  <div class="lx-sh"><span class="n">E+</span><h2 class="lx-h2">¿Y si <em>combinamos firmas</em>?</h2></div>
+  <p class="lx-p">Cada firma es un negocio aparte, así que sus medias se suman. Marca las configuraciones que montarías a la vez: solo se puede una por firma, porque cada firma limita las cuentas por persona.</p>
+  <div class="lx-combo">
+    <div class="lx-card" id="combo-opciones">
+      <p class="lx-ct">Configuraciones</p>
+      <p class="lx-cs">Ordenadas de más a menos € al mes. Las grises usan normas supuestas.</p>
+      <div class="lx-opts" data-draw="combo-list" data-source="sueldo"></div>
+    </div>
+    <div class="lx-card" id="combo-total" data-embeddable>
+      <p class="lx-ct">Media combinada al mes</p>
+      <p class="lx-total" data-draw="combo-eur" data-source="combinado" data-field="eur_mes" data-row="0">—</p>
+      <p class="lx-cs"><span data-draw="combo-n" data-source="combinado" data-field="n" data-row="0">—</span> configuraciones · meta 900 €</p>
+      <div class="lx-mini" style="min-height:70px" data-draw="combo-bar" data-source="combinado" role="img" aria-label="Barra apilada de la media combinada frente a la meta de 900 €"></div>
+      <p class="lx-warn">Ojo: es una suma de <b>medias</b>. Cada una de estas configuraciones pasa la mayoría de los meses sin cobrar (entre el 70 % y el 95 %) y cobra de golpe en unos pocos. Juntas, la media sube, pero lo normal sigue siendo meses a cero y meses buenos, y hay que tener caja para pagar todos los exámenes mientras tanto. Por eso el robot no la da aún por sueldo: lo está midiendo como cartera completa, mes a mes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lx-sec" id="en-marcha" style="--c:var(--bl)">
+  <div class="lx-sh"><span class="n">F</span><h2 class="lx-h2">Lo que está <em>en marcha</em></h2></div>
+  <div class="lx-leg" style="margin-top:8px"><span><i style="background:var(--gr)"></i>DINERO REAL</span><span><i style="background:var(--ye)"></i>EN EXAMEN</span><span><i style="background:#3a4652"></i>EN PAPEL</span></div>
+  <div class="lx-motors" data-draw="motores" data-source="motores"></div>
+</section>
+
+<section class="lx-sec" id="dinero-real" style="--c:var(--bl)">
+  <div class="lx-sh"><span class="n">G</span><h2 class="lx-h2">Dinero real y <em>copia de un canal</em></h2></div>
+  <div class="lx-grid2" style="margin-top:12px">
+    <div class="lx-card" id="defi-card" data-embeddable>
+      <p class="lx-ct">Uniswap · valor frente a lo aportado</p>
+      <p class="lx-cs">Liquidez en ETH y BTC en un rango estrecho: cada compraventa que pasa por ahí paga comisión. Resultado neto al 16/12: <b data-draw="defi-neto" data-source="defi_neto">—</b></p>
+      <div class="lx-chart" style="min-height:210px" data-draw="defi" data-source="defi" role="img" aria-label="Valor total y aportado en euros por día"></div>
+    </div>
+    <div class="lx-card" id="copia-card" data-embeddable>
+      <p class="lx-ct">Copiar un canal llega tarde</p>
+      <p class="lx-cs">25 operaciones del canal Tradeando (17/11–16/12) en cuenta de prueba. El canal publica el precio de 30–90 s antes de su mensaje.</p>
+      <div class="lx-chart" style="min-height:170px" data-draw="copia" data-source="copia" role="img" aria-label="Resultado al precio del canal, con orden limitada y con la copia actual"></div>
+    </div>
+  </div>
+</section>
+
+<section class="lx-sec" id="reglas" style="--c:var(--rd)">
+  <div class="lx-sh"><span class="n">!</span><h2 class="lx-h2">Las <em>líneas rojas</em></h2></div>
+  <ul class="lx-rules" style="margin-top:12px">
+    <li>Ni las IA ni el robot mueven dinero real, pagan, crean cuentas o tocan claves.</li>
+    <li>Cambiar una regla después de ver el resultado para que salga bien.</li>
+    <li>Posiciones contrarias entre cuentas para «cubrir» exámenes.</li>
+    <li>Operar con dinero real una regla sin ventaja frente al azar.</li>
+    <li>Pasar una cuenta de fondeo a Live: se quema al cuarto cobro.</li>
+  </ul>
+</section>
+
+<details id="glosario">
+  <summary>Glosario · para quien no es del mundillo</summary>
+  <dl>
+    <dt>En papel</dt><dd>Operar con dinero simulado y precios reales, para ver si funciona sin arriesgar nada.</dd>
+    <dt>Cuenta de fondeo</dt><dd>Una empresa te cobra un examen (50–400 $). Si lo apruebas, operas con su dinero y te paga parte de lo que ganes.</dd>
+    <dt>Ganar al azar · z</dt><dd>Comparar la regla con miles de entradas al azar con el mismo riesgo. Con z por encima de 2, es poco probable que sea suerte.</dd>
+    <dt>Las 4 puertas</dt><dd>Que el beneficio no sea cero dentro del margen de error, que gane en las dos mitades de la historia, que aguante comisiones dobles y que no arruine la cuenta.</dd>
+    <dt>Objetivo 2× o 3×</dt><dd>Recoger el beneficio cuando se gana 2 o 3 veces lo que se arriesga.</dd>
+    <dt>Micro (MGC, MES, MNQ)</dt><dd>Contratos de futuros pequeños sobre el oro, el S&amp;P 500 y el Nasdaq.</dd>
+    <dt>Liquidez concentrada</dt><dd>En Uniswap prestas dos monedas en un rango de precios; mientras el precio esté dentro, cobras comisiones.</dd>
+  </dl>
+</details>
+
+<div class="lx-final">
+  <p>No buscamos acertar mucho.<br><em>Buscamos demostrar una ventaja.</em></p>
+  <span class="lx-tag">FIOS · PROYECTO TRADEUP SL</span>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var loc=d3.formatLocale({decimal:',',thousands:'.',grouping:[3],currency:['','\u00a0€']});
+  var C={gr:'#2fe39b',or:'#ff8a3d',bl:'#3d9cff',pu:'#9a86ff',rd:'#ff5067',ye:'#f6c945',mu:'#7f8c99',ln:'#1b2631',off:'#3a4652',tx:'#e9eef3'};
+  var gid=0,played={};
+  var motion=!window.matchMedia||window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  window.fx={C:C,
+    n0:loc.format(',.0f'), n1:loc.format(',.1f'), n2:loc.format(',.2f'),
+    usd:function(v){return (v<0?'−':'')+loc.format(',.0f')(Math.abs(v))+' $'},
+    usdS:function(v){return (v>0?'+':v<0?'−':'')+loc.format(',.0f')(Math.abs(v))+' $'},
+    eur:function(v){return (v<0?'−':'')+loc.format(',.0f')(Math.abs(v))+' €'},
+    eur2:function(v){return (v<0?'−':'')+loc.format(',.2f')(Math.abs(v))+' €'},
+    tip:function(el){var t=document.createElement('div');t.className='lx-tip';t.hidden=true;el.appendChild(t);
+      return {show:function(ev,lines){t.replaceChildren();lines.forEach(function(l,i){var d=document.createElement('div');if(i===0){d.style.fontWeight='700';d.textContent=l}else{var s=document.createElement('span');s.textContent=l[0]+': ';d.appendChild(s);d.appendChild(document.createTextNode(l[1]))}t.appendChild(d)});t.hidden=false;var r=el.getBoundingClientRect(),x=ev.clientX-r.left+12,y=ev.clientY-r.top+12,w=t.offsetWidth;if(x+w>el.clientWidth)x=Math.max(0,ev.clientX-r.left-w-12);t.style.left=x+'px';t.style.top=y+'px'},hide:function(){t.hidden=true}}},
+    first:function(name){if(!motion)return false;if(played[name])return false;played[name]=true;return true},
+    glow:function(svg){var id='lxg'+(gid++);var f=svg.append('defs').append('filter').attr('id',id).attr('x','-50%').attr('y','-50%').attr('width','200%').attr('height','200%');f.append('feGaussianBlur').attr('stdDeviation',3).attr('result','b');var m=f.append('feMerge');m.append('feMergeNode').attr('in','b');m.append('feMergeNode').attr('in','SourceGraphic');return 'url(#'+id+')'}
+  };
+})();
+
+dash.calc('progreso',{inputs:['capas'],title:'Avance de la obra',description:'Oficinas hechas más la mitad de las que están en obra, sobre el total.',
+  fn:(capas)=>{var h=0,o=0,p=0,t=0;capas.forEach(function(r){h+=+r.hechas;o+=+r.en_obra;p+=+r.pendientes;t+=+r.total});return [{hechas:h,en_obra:o,pendientes:p,total:t,pct:Math.round((h+0.5*o)/t*100)}]}});
+dash.calc('oro_mult',{inputs:['objetivos'],title:'Oro 9:45: 3× frente a 1×',description:'Cuántas veces más gana el objetivo 3× que el 1×.',
+  fn:(objetivos)=>{var a=objetivos.find(function(r){return r.objetivo==='1×'}),b=objetivos.find(function(r){return r.objetivo==='3×'});return a&&b?Math.round(+b.resultado_usd/ +a.resultado_usd*10)/10:null}});
+dash.calc('combinado',{inputs:['sueldo'],title:'Combinación de firmas',description:'Suma de la media mensual de las configuraciones marcadas en la página.',
+  fn:(sueldo)=>{var sel=(dash.params().combo)||[];var rows=sueldo.filter(function(r){return sel.indexOf(r.configuracion)>=0});return [{eur_mes:rows.reduce(function(a,r){return a+ +r.eur_mes},0),n:rows.length}]}});
+dash.calc('defi_neto',{inputs:['defi'],title:'DeFi: resultado neto',description:'Último valor total menos lo aportado.',
+  fn:(defi)=>{var r=defi[defi.length-1];return r?Math.round((+r.valor_eur- +r.aportado_eur)*100)/100:null}});
+
+function fxText(name,id,fmt,pick){dash.draw(name,function(el){var d=dash.data(id);if(d.status!=='ok'){el.textContent='—';return}var v=pick(d.data);el.textContent=v==null?'—':fmt(v)})}
+function rowBy(k,v){return function(rows){return rows.find(function(x){return x[k]===v})}}
+window.fxEmb=function(et){return function(d){var r=rowBy('etapa',et)(d);return r&&+r.n}};
+window.fxRowBy=rowBy;
+fxText('lead-pct','progreso',function(v){return v+' %'},function(d){return d[0]&&d[0].pct});
+fxText('m-pct','progreso',function(v){return v+' %'},function(d){return d[0]&&d[0].pct});
+fxText('m-ofi','progreso',fx.n0,function(d){return d[0]&&d[0].hechas});
+['lead-var','m-var'].forEach(function(n){fxText(n,'embudo',fx.n0,fxEmb('Variantes medidas'))});
+['lead-sup','m-sup'].forEach(function(n){fxText(n,'embudo',fx.n0,fxEmb('Superan al azar'))});
+fxText('m-pue','embudo',fx.n0,fxEmb('Pasan las 4 puertas'));
+fxText('m-val','embudo',fx.n0,fxEmb('Validadas para dinero real'));
+['lead-sueldo','m-sueldo'].forEach(function(n){fxText(n,'sueldo',fx.eur,function(d){var r=rowBy('configuracion','Elite Trader Funding 50K ×5')(d);return r&&+r.eur_mes})});
+fxText('m-defi','defi',fx.eur2,function(d){var r=rowBy('fecha','2026-12-16')(d);return r&&+r.comisiones_eur});
+fxText('oro-z1','objetivos',fx.n2,function(d){var r=rowBy('objetivo','1×')(d);return r&&+r.z});
+fxText('oro-z3','objetivos',fx.n2,function(d){var r=rowBy('objetivo','3×')(d);return r&&+r.z});
+fxText('s-top','sueldo',fx.n0,function(d){var r=rowBy('configuracion','Topstep ×5 + Bulenox ×5 · ficha antigua')(d);return r&&+r.eur_mes});
+fxText('s-top-real','sueldo',fx.n0,function(d){var r=rowBy('configuracion','Topstep ×5 + Bulenox ×5 · contrato real')(d);return r&&+r.eur_mes});
+dash.draw('oro-mult',function(el){var d=dash.data('oro_mult');el.textContent=d.status==='ok'&&d.data!=null?fx.n1(d.data):'—'});
+dash.draw('defi-neto',function(el){var d=dash.data('defi_neto');if(d.status!=='ok'||d.data==null){el.textContent='—';return}el.textContent=(d.data>0?'+':'')+fx.eur2(d.data);el.className=d.data>=0?'lx-g':'lx-r'});
+</script>
+
+<script>
+var C=fx.C;
+function fxStatus(el,id){var s=dash.data(id).status;if(s==='ok')return true;el.replaceChildren();var p=document.createElement('p');p.className='lx-cs';p.textContent=s==='error'?'No se ha podido cargar.':'—';el.appendChild(p);return false}
+function fxHBars(el,rows,opt){
+  el.replaceChildren();var W=el.clientWidth||600,bh=opt.bh||22,gap=opt.gap||10;var svg=d3.select(el).append('svg');var gl=fx.glow(svg);
+  var lab=svg.append('g'),maxL=0;rows.forEach(function(r){var t=lab.append('text').style('font-size','11px').text(opt.label(r));maxL=Math.max(maxL,t.node().getComputedTextLength())});lab.remove();
+  var stack=W<480,left=stack?0:Math.min(maxL+14,W*0.45),right=72,rowH=stack?bh+18:bh,H=rows.length*(rowH+gap)+(opt.ref?22:0);
+  svg.attr('viewBox','0 0 '+W+' '+H).attr('height',H);var vals=rows.map(opt.value),mn=Math.min(0,d3.min(vals)),mx=Math.max(d3.max(vals),opt.ref||0);
+  var x=opt.scale==='sqrt'?d3.scaleSqrt().domain([0,mx]).range([left,W-right]):d3.scaleLinear().domain([mn,mx]).range([left,W-right]).nice();var tip=fx.tip(el);
+  var g=svg.selectAll('g.r').data(rows).join('g').attr('class','r').attr('transform',function(d,i){return 'translate(0,'+i*(rowH+gap)+')'});
+  g.append('text').attr('x',stack?0:left-10).attr('y',stack?12:bh/2+4).attr('text-anchor',stack?'start':'end').style('fill',C.tx).style('font-size','11px').text(opt.label);
+  var by=stack?18:0;
+  var anim=opt.name&&fx.first(opt.name);
+  var bars=g.append('rect').attr('x',function(d){return anim?x(0):x(Math.min(0,opt.value(d)))}).attr('y',by).attr('height',bh).attr('rx',4).attr('width',function(d){return anim?0:Math.max(2,Math.abs(x(opt.value(d))-x(0)))})
+    .style('fill',opt.color).style('filter',function(d){return opt.glow&&opt.glow(d)?gl:null}).style('transition','opacity .2s')
+    .on('pointermove',function(ev,d){tip.show(ev,opt.tip(d))}).on('pointerenter',function(ev,d){bars.style('opacity',function(o){return o===d?1:.35})}).on('pointerleave',function(){tip.hide();bars.style('opacity',1)});
+  var vt=g.append('text').attr('x',function(d){return x(Math.max(0,opt.value(d)))+6}).attr('y',by+bh/2+4).style('fill',C.tx).style('font-weight',700).style('font-size','11px').text(function(d){return opt.fmt(opt.value(d))});
+  if(anim){bars.transition().duration(900).delay(function(d,i){return 120+i*70}).ease(d3.easeCubicOut).attr('x',function(d){return x(Math.min(0,opt.value(d)))}).attr('width',function(d){return Math.max(2,Math.abs(x(opt.value(d))-x(0)))});
+    vt.style('opacity',0).transition().duration(500).delay(function(d,i){return 700+i*70}).style('opacity',1)}
+  if(opt.ref){svg.append('line').attr('x1',x(opt.ref)).attr('x2',x(opt.ref)).attr('y1',-4).attr('y2',H-20).style('stroke',C.or).style('stroke-dasharray','4 4').style('stroke-width',1.5);svg.append('text').attr('x',x(opt.ref)+4).attr('y',H-6).style('fill',C.or).text('META '+fx.n0(opt.ref)+' €')}
+  if(mn<0)svg.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',-4).attr('y2',H-(opt.ref?20:0)).style('stroke',C.mu);
+}
+function ring(el,frac,col){el.replaceChildren();var r=26,svg=d3.select(el).append('svg').attr('viewBox','0 0 64 64').attr('height',64);var gl=fx.glow(svg);
+  var a=d3.arc().innerRadius(r-5).outerRadius(r).startAngle(0);svg.append('path').attr('transform','translate(32,32)').attr('d',a.endAngle(2*Math.PI)()).style('fill',C.ln);
+  var end=2*Math.PI*Math.max(0.01,Math.min(1,frac));var arc=svg.append('path').attr('transform','translate(32,32)').attr('d',a.endAngle(end)()).style('fill',col).style('filter',gl);
+  if(fx.first('ring'+col)){arc.attr('d',a.endAngle(0)()).transition().duration(1200).delay(200).ease(d3.easeCubicOut).attrTween('d',function(){var i=d3.interpolate(0,end);return function(t){return a.endAngle(i(t))()}})}
+  svg.append('text').attr('x',32).attr('y',36).attr('text-anchor','middle').style('fill',C.tx).style('font-size','12px').style('font-weight',700).text(Math.round(frac*100)+'%')}
+
+dash.draw('ring-azar',function(el){if(!fxStatus(el,'embudo'))return;var d=dash.data('embudo').data;ring(el,fxEmb('Superan al azar')(d)/fxEmb('Variantes medidas')(d),C.gr)});
+dash.draw('ring-obra',function(el){var d=dash.data('progreso');if(d.status!=='ok'||!d.data||!d.data[0]){el.textContent='—';return}ring(el,d.data[0].pct/100,C.or)});
+dash.draw('mini-lineas',function(el){if(!fxStatus(el,'lineas'))return;var rows=dash.data('lineas').data;el.replaceChildren();var W=el.clientWidth||200,H=50;var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H);
+  var x=d3.scaleBand().domain(rows.map(function(r){return r.linea})).range([0,W]).padding(.25),y=d3.scaleLinear().domain([0,d3.max(rows,function(r){return +r.variantes})]).range([H-2,4]);var tip=fx.tip(el);
+  svg.selectAll('rect.a').data(rows).join('rect').attr('class','a').attr('x',function(r){return x(r.linea)}).attr('width',x.bandwidth()).attr('y',function(r){return y(+r.variantes)}).attr('height',function(r){return H-2-y(+r.variantes)}).attr('rx',2).style('fill',C.bl).style('opacity',.3)
+    .on('pointermove',function(ev,r){tip.show(ev,[r.linea,['Medidas',r.variantes],['Ganan al azar',r.superan_azar]])}).on('pointerleave',tip.hide);
+  svg.selectAll('rect.b').data(rows).join('rect').attr('class','b').attr('x',function(r){return x(r.linea)}).attr('width',x.bandwidth()).attr('y',function(r){return y(+r.superan_azar)}).attr('height',function(r){return H-2-y(+r.superan_azar)}).attr('rx',2).style('fill',C.gr).style('pointer-events','none')});
+dash.draw('mini-oro',function(el){if(!fxStatus(el,'objetivos'))return;var rows=dash.data('objetivos').data;el.replaceChildren();var W=el.clientWidth||200,H=64;var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H);var gl=fx.glow(svg);
+  var x=d3.scaleBand().domain(rows.map(function(r){return r.objetivo})).range([0,W]).padding(.3),y=d3.scaleLinear().domain([0,d3.max(rows,function(r){return +r.resultado_usd})]).range([H-14,14]);var tip=fx.tip(el);
+  svg.selectAll('rect').data(rows).join('rect').attr('x',function(r){return x(r.objetivo)}).attr('width',x.bandwidth()).attr('y',function(r){return y(+r.resultado_usd)}).attr('height',function(r){return H-14-y(+r.resultado_usd)}).attr('rx',2).style('fill',function(r){return r.objetivo==='1×'?C.off:C.ye}).style('filter',function(r){return r.objetivo==='3×'?gl:null})
+    .on('pointermove',function(ev,r){tip.show(ev,['Objetivo '+r.objetivo,['Resultado',fx.usdS(+r.resultado_usd)],['z',fx.n2(+r.z)]])}).on('pointerleave',tip.hide);
+  svg.selectAll('text.l').data(rows).join('text').attr('class','l').attr('x',function(r){return x(r.objetivo)+x.bandwidth()/2}).attr('y',H-2).attr('text-anchor','middle').text(function(r){return r.objetivo});
+  var last=rows[rows.length-1];svg.append('text').attr('x',W).attr('y',8).attr('text-anchor','end').style('fill',C.ye).style('font-weight',700).text(fx.usdS(+last.resultado_usd)+' con '+last.objetivo)});
+dash.draw('bar-sueldo',function(el){if(!fxStatus(el,'sueldo'))return;var r=fxRowBy('configuracion','Elite Trader Funding 50K ×5')(dash.data('sueldo').data);el.replaceChildren();var W=el.clientWidth||200,H=12;var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H);var gl=fx.glow(svg);
+  svg.append('rect').attr('width',W).attr('height',8).attr('y',2).attr('rx',4).style('fill',C.ln);svg.append('rect').attr('width',W*Math.min(1,Math.max(0,(r?+r.eur_mes:0)/900))).attr('height',8).attr('y',2).attr('rx',4).style('fill',C.gr).style('filter',gl)});
+dash.draw('mini-defi',function(el){if(!fxStatus(el,'defi'))return;var rows=dash.data('defi').data;el.replaceChildren();var W=el.clientWidth||200,H=44;var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H);var gl=fx.glow(svg);
+  var x=d3.scalePoint().domain(rows.map(function(r){return r.fecha})).range([4,W-4]),y=d3.scaleLinear().domain([0,d3.max(rows,function(r){return +r.comisiones_eur})]).range([H-4,6]);
+  svg.append('path').datum(rows).attr('d',d3.area().x(function(r){return x(r.fecha)}).y0(H-4).y1(function(r){return y(+r.comisiones_eur)})).style('fill',C.bl).style('opacity',.15);
+  svg.append('path').datum(rows).attr('d',d3.line().x(function(r){return x(r.fecha)}).y(function(r){return y(+r.comisiones_eur)})).style('fill','none').style('stroke',C.bl).style('stroke-width',2).style('filter',gl);
+  var tip=fx.tip(el);svg.selectAll('circle').data(rows).join('circle').attr('cx',function(r){return x(r.fecha)}).attr('cy',function(r){return y(+r.comisiones_eur)}).attr('r',3.5).style('fill',C.bl).on('pointermove',function(ev,r){tip.show(ev,[d3.utcFormat('%d/%m')(d3.utcParse('%Y-%m-%d')(r.fecha)),['Comisiones acumuladas',fx.eur2(+r.comisiones_eur)]])}).on('pointerleave',tip.hide)});
+
+dash.draw('scatter',function(el){if(!fxStatus(el,'estrategias'))return;var rows=dash.data('estrategias').data.filter(function(r){return r.z!=null&&r.z!==''});el.replaceChildren();
+  var W=el.clientWidth||600,H=Math.max(260,Math.min(360,W*0.62)),m={t:12,r:14,b:30,l:62};var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H);var gl=fx.glow(svg);
+  var x=d3.scaleLinear().domain([1.8,d3.max(rows,function(r){return +r.z})+0.3]).range([m.l,W-m.r]);
+  var y=d3.scaleLinear().domain([d3.min(rows,function(r){return +r.resultado_usd})-800,d3.max(rows,function(r){return +r.resultado_usd})+800]).nice().range([H-m.b,m.t]);
+  svg.append('g').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).ticks(Math.max(3,Math.floor(W/90))).tickFormat(fx.n1)).call(function(g){g.select('.domain').style('stroke',C.ln);g.selectAll('line').style('stroke',C.ln)});
+  svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(6).tickFormat(fx.usdS).tickSize(-(W-m.l-m.r))).call(function(g){g.select('.domain').remove();g.selectAll('line').style('stroke',C.ln).style('stroke-dasharray','2 4')});
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',Math.max(0,x(2)-m.l)).attr('height',H-m.t-m.b).style('fill',C.rd).style('opacity',.07);
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(0)).attr('y2',y(0)).style('stroke',C.mu);
+  svg.append('line').attr('x1',x(2)).attr('x2',x(2)).attr('y1',m.t).attr('y2',H-m.b).style('stroke',C.or).style('stroke-dasharray','3 4');
+  svg.append('text').attr('x',x(2)+5).attr('y',m.t+10).style('fill',C.or).text('z = 2 · frontera de la suerte');
+  svg.append('text').attr('x',W-m.r).attr('y',H-2).attr('text-anchor','end').text('SEPARACIÓN DEL AZAR (z) →');
+  var tip=fx.tip(el);
+  svg.selectAll('circle.g').data(rows.filter(function(r){return r.puertas==='Sí'})).join('circle').attr('class','g').attr('cx',function(d){return x(+d.z)}).attr('cy',function(d){return y(+d.resultado_usd)}).attr('r',13).style('fill','none').style('stroke',C.ye).style('stroke-width',2).style('filter',gl).style('pointer-events','none');
+  var an=fx.first('scatter');
+  svg.selectAll('circle.g').attr('class','g lx-spin');
+  var dots=svg.selectAll('circle.p').data(rows).join('circle').attr('class','p').attr('cx',function(d){return x(+d.z)}).attr('cy',function(d){return y(+d.resultado_usd)}).attr('r',an?0:6.5)
+    .style('fill',function(d){return +d.resultado_usd>=0?C.gr:C.rd}).style('filter',gl)
+    .on('pointermove',function(ev,d){tip.show(ev,[d.estrategia,['Resultado',fx.usdS(+d.resultado_usd)],['z',fx.n2(+d.z)],['Peor caída',d.peor_caida_usd?fx.usd(+d.peor_caida_usd):'—'],['Lectura',d.lectura]])})
+    .on('pointerenter',function(ev,d){d3.select(this).transition().duration(150).attr('r',10)}).on('pointerleave',function(){tip.hide();d3.select(this).transition().duration(150).attr('r',6.5)});
+  if(an)dots.transition().duration(600).delay(function(d,i){return 200+i*80}).ease(d3.easeBackOut.overshoot(2)).attr('r',6.5);
+});
+dash.draw('log',function(el){var d=dash.data('estrategias');el.replaceChildren();if(d.status!=='ok')return;
+  d.data.slice().sort(function(a,b){return (+b.z||0)-(+a.z||0)}).slice(0,7).forEach(function(r){var li=document.createElement('li');var pos=+r.resultado_usd>=0;var c=r.puertas==='Sí'?C.ye:pos?C.gr:C.rd;
+    var ic=document.createElement('span');ic.className='ic';ic.style.color=c;ic.textContent=r.puertas==='Sí'?'★':pos?'✓':'!';
+    var mid=document.createElement('div');var k=document.createElement('div');k.className='k';k.textContent=r.tarea+' · z '+fx.n2(+r.z);k.style.color=c;var t=document.createElement('div');t.className='t';t.textContent=r.estrategia;mid.appendChild(k);mid.appendChild(t);
+    var v=document.createElement('span');v.className='v';v.style.color=c;v.textContent=fx.usdS(+r.resultado_usd);li.appendChild(ic);li.appendChild(mid);li.appendChild(v);el.appendChild(li)})});
+
+dash.draw('capas',function(el){if(!fxStatus(el,'capas'))return;var rows=dash.data('capas').data;el.replaceChildren();
+  var W=el.clientWidth||600,bh=20,gap=12,stack=W<480,svg=d3.select(el).append('svg'),left=stack?0:104,right=44,rowH=stack?bh+18:bh,H=rows.length*(rowH+gap);svg.attr('viewBox','0 0 '+W+' '+H).attr('height',H);
+  var x=d3.scaleLinear().domain([0,d3.max(rows,function(r){return +r.total})]).range([left,W-right]),tip=fx.tip(el),animC=fx.first('capas');
+  var g=svg.selectAll('g').data(rows).join('g').attr('transform',function(d,i){return 'translate(0,'+i*(rowH+gap)+')'});
+  g.append('text').attr('x',stack?0:left-10).attr('y',stack?12:bh/2+4).attr('text-anchor',stack?'start':'end').style('fill',C.tx).style('font-size','11px').text(function(d){return d.capa});var by=stack?18:0;
+  [['hechas',C.gr],['en_obra',C.or],['pendientes',C.off]].forEach(function(s,k){g.append('rect').attr('y',by).attr('height',bh).attr('rx',3)
+    .attr('x',function(d){var o=0;for(var j=0;j<k;j++)o+= +d[['hechas','en_obra','pendientes'][j]];return x(o)+1}).attr('width',function(d){return animC?0:Math.max(0,x(+d[s[0]])-x(0)-2)}).style('fill',s[1])
+    .call(function(sel){if(animC)sel.transition().duration(700).delay(function(d,i){return 150+i*60+k*450}).ease(d3.easeCubicOut).attr('width',function(d){return Math.max(0,x(+d[s[0]])-x(0)-2)})})
+    .on('pointermove',function(ev,d){tip.show(ev,[d.capa,['Qué hace',d.que_hace],['Hechas',d.hechas],['En obra',d.en_obra],['Pendientes',d.pendientes]])}).on('pointerleave',tip.hide)});
+  g.append('text').attr('x',function(d){return x(+d.total)+6}).attr('y',by+bh/2+4).style('fill',C.tx).style('font-weight',700).text(function(d){return d.hechas+'/'+d.total})});
+dash.draw('fases',function(el){var _nm='fases';if(!fxStatus(el,'fases'))return;fxHBars(el,dash.data('fases').data,{label:function(d){return d.fase+' · '+d.nombre},value:function(d){return +d.tareas},fmt:fx.n0,color:function(d){return d.fase==='L6'?C.or:C.bl},glow:function(d){return d.fase==='L6'},tip:function(d){return [d.nombre,['Tareas',d.tareas]]},bh:18,gap:8,name:_nm})});
+dash.draw('oficinas',function(el){if(!fxStatus(el,'oficinas'))return;el.replaceChildren();var col={'Hecha':C.gr,'En obra':C.or,'Pendiente':C.off};
+  d3.groups(dash.data('oficinas').data,function(r){return r.capa}).forEach(function(gr){var box=document.createElement('div');box.className='lx-capa';var h=document.createElement('h4');h.textContent=gr[0].toUpperCase();box.appendChild(h);var ch=document.createElement('div');ch.className='lx-chips';
+    gr[1].forEach(function(r){var c=document.createElement('span');c.className='lx-chip';var i=document.createElement('i');i.style.background=col[r.estado]||C.off;i.style.color=col[r.estado]||C.off;c.appendChild(i);c.appendChild(document.createTextNode(r.oficina));c.setAttribute('aria-label',r.oficina+': '+r.estado+(r.falta?'. Falta: '+r.falta:''));ch.appendChild(c)});box.appendChild(ch);el.appendChild(box)})});
+dash.draw('embudo',function(el){var _nm='embudo';if(!fxStatus(el,'embudo'))return;var rows=dash.data('embudo').data;fxHBars(el,rows,{label:function(d){return d.etapa},value:function(d){return +d.n},fmt:fx.n0,scale:'sqrt',color:function(d){return [C.off,C.gr,C.ye,C.rd][rows.indexOf(d)]},glow:function(d){return rows.indexOf(d)===1},tip:function(d){return [d.etapa,['Reglas',d.n],['Qué significa',d.explicacion]]},bh:26,gap:12,name:_nm})});
+dash.draw('lineas',function(el){if(!fxStatus(el,'lineas'))return;var rows=dash.data('lineas').data;el.replaceChildren();
+  var W=el.clientWidth||600,stack=W<480,bh=11,gap=14,left=stack?0:150,right=40,rowH=stack?2*bh+20:2*bh+2,H=rows.length*(rowH+gap),svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H);var gl=fx.glow(svg);
+  var x=d3.scaleLinear().domain([0,d3.max(rows,function(r){return +r.variantes})]).range([left,W-right]),tip=fx.tip(el);
+  var g=svg.selectAll('g').data(rows).join('g').attr('transform',function(d,i){return 'translate(0,'+i*(rowH+gap)+')'});
+  g.append('text').attr('x',stack?0:left-10).attr('y',stack?12:bh+4).attr('text-anchor',stack?'start':'end').style('fill',C.tx).style('font-size','11px').text(function(d){return d.linea});var by=stack?18:0;
+  g.append('rect').attr('x',left).attr('y',by).attr('height',bh).attr('rx',3).attr('width',function(d){return x(+d.variantes)-left}).style('fill',C.off);
+  g.append('rect').attr('x',left).attr('y',by+bh+2).attr('height',bh).attr('rx',3).attr('width',function(d){return Math.max(2,x(+d.superan_azar)-left)}).style('fill',C.gr).style('filter',gl);
+  g.append('text').attr('x',function(d){return x(+d.variantes)+6}).attr('y',by+bh-1).style('fill',C.tx).text(function(d){return d.variantes});
+  g.append('text').attr('x',function(d){return Math.max(x(+d.superan_azar),left+2)+6}).attr('y',by+2*bh+1).style('fill',C.gr).style('font-weight',700).text(function(d){return d.superan_azar});
+  g.append('rect').attr('width',W).attr('height',rowH).style('fill','transparent').on('pointermove',function(ev,d){tip.show(ev,[d.linea,['Qué prueba',d.que_prueba],['Medidas',d.variantes],['Ganan al azar',d.superan_azar],['z máxima',d.z_max?fx.n2(+d.z_max):'—']])}).on('pointerleave',tip.hide)});
+dash.draw('tabla-est',function(el){var d=dash.data('estrategias');el.replaceChildren();if(d.status!=='ok')return;d.data.forEach(function(r){var tr=document.createElement('tr');
+  [[r.estrategia],[r.activo],[fx.usdS(+r.resultado_usd),'n '+(+r.resultado_usd>=0?'lx-g':'lx-r')],[r.z?fx.n2(+r.z):'—','n'],[r.peor_caida_usd?fx.usd(+r.peor_caida_usd):'—','n'],[r.puertas],[r.lectura]].forEach(function(c){var td=document.createElement('td');td.textContent=c[0];if(c[1])td.className=c[1];tr.appendChild(td)});el.appendChild(tr)})});
+dash.draw('oro-usd',function(el){var _nm='oro-usd';if(!fxStatus(el,'objetivos'))return;fxHBars(el,dash.data('objetivos').data,{label:function(d){return 'Objetivo '+d.objetivo},value:function(d){return +d.resultado_usd},fmt:fx.usdS,color:function(d){return d.objetivo==='1×'?C.off:C.ye},glow:function(d){return d.objetivo==='3×'},tip:function(d){return ['Objetivo '+d.objetivo,['Resultado',fx.usdS(+d.resultado_usd)],['Aciertos',fx.n1(+d.aciertos_pct)+' %'],['Peor caída',fx.usd(+d.peor_caida_usd)],['z',fx.n2(+d.z)]]},bh:22,gap:10,name:_nm})});
+dash.draw('oro-exam',function(el){var _nm='oro-exam';if(!fxStatus(el,'objetivos'))return;fxHBars(el,dash.data('objetivos').data,{label:function(d){return 'Objetivo '+d.objetivo},value:function(d){return +d.aprueba_6_pct},fmt:function(v){return fx.n1(v)+' %'},color:function(d){return d.objetivo==='1×'?C.off:C.gr},glow:function(d){return d.objetivo==='3×'},tip:function(d){return ['Objetivo '+d.objetivo,['Aprueba con 6 micros',fx.n1(+d.aprueba_6_pct)+' %'],['Aprueba con 26 micros',fx.n1(+d.aprueba_26_pct)+' %'],['Sueldo simulado',fx.eur(+d.sueldo_m2_6_eur)+'/mes']]},bh:22,gap:10,name:_nm})});
+dash.draw('sueldo',function(el){var _nm='sueldo';if(!fxStatus(el,'sueldo'))return;var col={'Oficiales':C.gr,'Casi oficiales':C.ye,'Supuestas':C.off};var rows=dash.data('sueldo').data.slice().sort(function(a,b){return +b.eur_mes- +a.eur_mes});
+  fxHBars(el,rows,{label:function(d){return d.configuracion},value:function(d){return +d.eur_mes},fmt:fx.eur,ref:900,color:function(d){return col[d.normas]||C.off},glow:function(d){return d.normas==='Oficiales'},tip:function(d){return [d.configuracion,['€ al mes',fx.eur(+d.eur_mes)],['Normas',d.normas],['Tarea',d.tarea],['Nota',d.nota]]},bh:20,gap:8,name:_nm})});
+dash.draw('motores',function(el){if(!fxStatus(el,'motores'))return;el.replaceChildren();var col={'Dinero real':C.gr,'En examen':C.ye,'En papel':C.mu};
+  dash.data('motores').data.forEach(function(r){var c=document.createElement('div');c.className='lx-motor';c.style.setProperty('--c',col[r.estado]||C.mu);var s=document.createElement('span');s.className='s';s.textContent='● '+r.estado;var b=document.createElement('b');b.textContent=r.motor;var p=document.createElement('p');p.textContent=r.nota;c.appendChild(s);c.appendChild(b);c.appendChild(p);el.appendChild(c)})});
+dash.draw('defi',function(el){if(!fxStatus(el,'defi'))return;var rows=dash.data('defi').data;el.replaceChildren();var W=el.clientWidth||500,H=210,m={t:14,r:16,b:28,l:70};var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H);var gl=fx.glow(svg);
+  var p=d3.utcParse('%Y-%m-%d'),x=d3.scaleUtc().domain(d3.extent(rows,function(r){return p(r.fecha)})).range([m.l,W-m.r]);var lo=d3.min(rows,function(r){return Math.min(+r.valor_eur,+r.aportado_eur)}),hi=d3.max(rows,function(r){return Math.max(+r.valor_eur,+r.aportado_eur)});var y=d3.scaleLinear().domain([lo-30,hi+30]).range([H-m.b,m.t]);
+  svg.append('g').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).tickValues(rows.map(function(r){return p(r.fecha)})).tickFormat(d3.utcFormat('%d/%m'))).call(function(g){g.select('.domain').style('stroke',C.ln);g.selectAll('line').style('stroke',C.ln)});
+  svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickFormat(fx.eur).tickSize(-(W-m.l-m.r))).call(function(g){g.select('.domain').remove();g.selectAll('line').style('stroke',C.ln).style('stroke-dasharray','2 4')});
+  var ln=function(k){return d3.line().x(function(r){return x(p(r.fecha))}).y(function(r){return y(+r[k])})};
+  svg.append('path').datum(rows).attr('d',ln('aportado_eur')).style('fill','none').style('stroke',C.mu).style('stroke-dasharray','5 4').style('stroke-width',1.5);
+  var vp=svg.append('path').datum(rows).attr('d',ln('valor_eur')).style('fill','none').style('stroke',C.bl).style('stroke-width',2.5).style('filter',gl);
+  if(fx.first('defi')){var L=vp.node().getTotalLength();vp.attr('stroke-dasharray',L+' '+L).attr('stroke-dashoffset',L).transition().duration(1400).ease(d3.easeCubicInOut).attr('stroke-dashoffset',0).on('end',function(){vp.attr('stroke-dasharray',null)})}
+  var tip=fx.tip(el);svg.selectAll('circle').data(rows).join('circle').attr('cx',function(r){return x(p(r.fecha))}).attr('cy',function(r){return y(+r.valor_eur)}).attr('r',4.5).style('fill',C.bl)
+    .on('pointermove',function(ev,r){tip.show(ev,[d3.utcFormat('%d/%m/%Y')(p(r.fecha)),['Valor total',fx.eur2(+r.valor_eur)],['Aportado',fx.eur2(+r.aportado_eur)],['Comisiones',fx.eur2(+r.comisiones_eur)]])}).on('pointerleave',tip.hide);
+  var last=rows[rows.length-1];svg.append('text').attr('x',x(p(last.fecha))-4).attr('y',y(+last.valor_eur)-10).attr('text-anchor','end').style('fill',C.bl).text('VALOR');svg.append('text').attr('x',x(p(last.fecha))-4).attr('y',y(+last.aportado_eur)+16).attr('text-anchor','end').text('APORTADO')});
+dash.draw('combo-list',function(el){if(!fxStatus(el,'sueldo'))return;el.replaceChildren();var sel=(dash.params().combo)||[];
+  var rows=dash.data('sueldo').data.slice().sort(function(a,b){return +b.eur_mes- +a.eur_mes});var col={'Oficiales':C.gr,'Casi oficiales':C.ye,'Supuestas':C.mu};
+  rows.forEach(function(r){var lab=document.createElement('label');lab.className='lx-opt'+(sel.indexOf(r.configuracion)>=0?' on':'');var cb=document.createElement('input');cb.type='checkbox';cb.checked=sel.indexOf(r.configuracion)>=0;
+    cb.setAttribute('aria-label',r.configuracion);
+    cb.addEventListener('change',function(){var cur=((dash.params().combo)||[]).slice();if(cb.checked){var mates=rows.filter(function(o){return o.firma===r.firma}).map(function(o){return o.configuracion});cur=cur.filter(function(c){return mates.indexOf(c)<0});cur.push(r.configuracion)}else{cur=cur.filter(function(c){return c!==r.configuracion})}dash.setParams({combo:cur})});
+    var mid=document.createElement('span');var f=document.createElement('span');f.className='f';f.textContent=r.firma+' · normas '+r.normas.toLowerCase();var t=document.createElement('span');t.textContent=r.configuracion;mid.appendChild(f);mid.appendChild(t);
+    var e=document.createElement('span');e.className='e';e.style.color=col[r.normas]||C.mu;e.textContent=fx.eur(+r.eur_mes);lab.appendChild(cb);lab.appendChild(mid);lab.appendChild(e);el.appendChild(lab)})});
+dash.draw('combo-eur',function(el){var d=dash.data('combinado');if(d.status!=='ok'||!d.data||!d.data[0]){el.textContent='—';return}var v=d.data[0].eur_mes;el.textContent=fx.eur(v);el.style.color=v>=900?C.gr:C.tx});
+dash.draw('combo-n',function(el){var d=dash.data('combinado');el.textContent=d.status==='ok'&&d.data&&d.data[0]?fx.n0(d.data[0].n):'—'});
+dash.draw('combo-bar',function(el){var d=dash.data('combinado'),s=dash.data('sueldo');if(d.status!=='ok'||s.status!=='ok'){el.textContent='—';return}el.replaceChildren();
+  var sel=(dash.params().combo)||[];var rows=s.data.filter(function(r){return sel.indexOf(r.configuracion)>=0}).sort(function(a,b){return +b.eur_mes- +a.eur_mes});
+  var W=el.clientWidth||300,H=60;var svg=d3.select(el).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('height',H);var gl=fx.glow(svg);var tot=d.data[0].eur_mes;var mx=Math.max(1200,tot*1.1);
+  var x=d3.scaleLinear().domain([0,mx]).range([0,W-4]);svg.append('rect').attr('y',14).attr('height',20).attr('width',W-4).attr('rx',5).style('fill',C.ln);
+  var pal=[C.gr,C.bl,C.ye,C.pu,C.or,C.rd,'#5ee6e0'];var acc=0;var tip=fx.tip(el);
+  rows.forEach(function(r,i){var v=Math.max(0,+r.eur_mes);svg.append('rect').attr('x',x(acc)).attr('y',14).attr('height',20).attr('width',Math.max(0,x(v)-x(0)-1)).style('fill',pal[i%pal.length]).style('filter',tot>=900?gl:null)
+    .on('pointermove',function(ev){tip.show(ev,[r.configuracion,['€ al mes',fx.eur(+r.eur_mes)],['Normas',r.normas]])}).on('pointerleave',tip.hide);acc+=v});
+  svg.append('line').attr('x1',x(900)).attr('x2',x(900)).attr('y1',6).attr('y2',42).style('stroke',C.or).style('stroke-width',2).style('stroke-dasharray','3 3');
+  svg.append('text').attr('x',x(900)).attr('y',56).attr('text-anchor','middle').style('fill',C.or).text('META 900 €');
+  svg.append('text').attr('x',0).attr('y',8).style('fill',tot>=900?C.gr:C.mu).text(tot>=900?'SUPERA LA META EN MEDIA':'FALTAN '+fx.n0(900-tot)+' €')});
+dash.draw('copia',function(el){var _nm='copia';if(!fxStatus(el,'copia'))return;var rows=dash.data('copia').data;fxHBars(el,rows,{label:function(d){return d.forma},value:function(d){return +d.resultado_usd},fmt:fx.usdS,color:function(d){return [C.off,C.ye,C.bl][rows.indexOf(d)]},glow:function(d){return rows.indexOf(d)===1},tip:function(d){return [d.forma,['Resultado',fx.usdS(+d.resultado_usd)],['Suma de %',fx.n1(+d.suma_pct)+' %']]},bh:22,gap:10,name:_nm})});
+</script>
+
+</div></body></html>
